@@ -1,0 +1,2091 @@
+﻿import React, { useEffect, useMemo, useRef, useState } from "react";
+import { Animated, Modal, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { COMMON_WORDS } from "./data/commonWords";
+
+const translations = {
+  ru: {
+    home: "Р“Р»Р°РІРЅР°СЏ",
+    training: "РўСЂРµРЅРёСЂРѕРІРєР°",
+    dictionary: "РЎР»РѕРІР°СЂСЊ",
+    settings: "РќР°СЃС‚СЂРѕР№РєРё",
+    homeSubtitle: "РЎС‚Р°С‚РёСЃС‚РёРєР° РёР·СѓС‡РµРЅРёСЏ СЃР»РѕРІ Рё С„СЂР°Р·.",
+    cardsInDictionary: "РљР°СЂС‚РѕС‡РµРє РІ СЃР»РѕРІР°СЂРµ",
+    learnedCards: "РР·СѓС‡РµРЅРѕ РєР°СЂС‚РѕС‡РµРє",
+    knownAnswers: "РџСЂР°РІРёР»СЊРЅС‹С… РѕС‚РІРµС‚РѕРІ",
+    needRepeat: "РќР° РїРѕРІС‚РѕСЂРµРЅРёРµ",
+    accuracy: "РўРѕС‡РЅРѕСЃС‚СЊ",
+    bestStreak: "Р›СѓС‡С€Р°СЏ СЃРµСЂРёСЏ",
+    todayProgress: "РџСЂРѕРіСЂРµСЃСЃ Р·Р° РґРµРЅСЊ",
+    totalAttempts: "Р’СЃРµРіРѕ РїРѕРїС‹С‚РѕРє",
+    currentStreak: "РўРµРєСѓС‰Р°СЏ СЃРµСЂРёСЏ",
+    lastTraining: "РџРѕСЃР»РµРґРЅСЏСЏ С‚СЂРµРЅРёСЂРѕРІРєР°",
+    notYet: "РµС‰Рµ РЅРµ Р±С‹Р»Рѕ",
+    trainingSubtitle: "РџРѕРІС‚РѕСЂСЏР№ РєР°СЂС‚РѕС‡РєРё Рё РѕС‚РјРµС‡Р°Р№, С‡С‚Рѕ Р·РЅР°РµС€СЊ, Р° С‡С‚Рѕ РЅСѓР¶РЅРѕ Р·Р°РєСЂРµРїРёС‚СЊ.",
+    modeTitle: "Р РµР¶РёРј С‚СЂРµРЅРёСЂРѕРІРєРё",
+    modeFlashcards: "РљР°СЂС‚РѕС‡РєРё",
+    modeTyping: "Р’РІРѕРґ РѕС‚РІРµС‚Р°",
+    modeMultiple: "Р’С‹Р±РѕСЂ РѕС‚РІРµС‚Р°",
+    modeBuilder: "РЎР±РѕСЂРєР° С„СЂР°Р·С‹",
+    modeCloze: "РџСЂРѕРїСѓСЃРє",
+    modeReverse: "РћР±СЂР°С‚РЅС‹Р№ РїРµСЂРµРІРѕРґ",
+    modeSprint: "РЎРїСЂРёРЅС‚ 60СЃ",
+    modeDifficult: "РЎР»РѕР¶РЅС‹Рµ СЃР»РѕРІР°",
+    modeSrs: "РџРѕРІС‚РѕСЂ СЃРµРіРѕРґРЅСЏ",
+    modeHintBuilder: "РЎРѕР±РµСЂРё С„СЂР°Р·Сѓ РёР· СЃР»РѕРІ РІ РїСЂР°РІРёР»СЊРЅРѕРј РїРѕСЂСЏРґРєРµ.",
+    modeHintCloze: "Р’СЃС‚Р°РІСЊ РїСЂРѕРїСѓС‰РµРЅРЅРѕРµ СЃР»РѕРІРѕ РІ РїСЂРµРґР»РѕР¶РµРЅРёРё.",
+    modeHintReverse: "РџРµСЂРµРІРµРґРё СЃ СЂСѓСЃСЃРєРѕРіРѕ РЅР° Р°РЅРіР»РёР№СЃРєРёР№.",
+    modeHintSprint: "60 СЃРµРєСѓРЅРґ РЅР° РјР°РєСЃРёРјСѓРј РїСЂР°РІРёР»СЊРЅС‹С… РѕС‚РІРµС‚РѕРІ.",
+    modeHintDifficult: "РўСЂРµРЅРёСЂРѕРІРєР° РєР°СЂС‚РѕС‡РµРє, РіРґРµ Р±С‹Р»Рѕ Р±РѕР»СЊС€Рµ РѕС€РёР±РѕРє.",
+    modeHintSrs: "РџРѕРІС‚РѕСЂРё РєР°СЂС‚РѕС‡РєРё, РєРѕС‚РѕСЂС‹Рµ РїРѕСЂР° Р·Р°РєСЂРµРїРёС‚СЊ СЃРµРіРѕРґРЅСЏ.",
+    sprintTime: "РћСЃС‚Р°Р»РѕСЃСЊ РІСЂРµРјРµРЅРё",
+    sprintScore: "РЎС‡С‘С‚",
+    sprintBest: "Р РµРєРѕСЂРґ",
+    assembledPhrase: "РЎРѕР±СЂР°РЅРЅР°СЏ С„СЂР°Р·Р°",
+    checkPhrase: "РџСЂРѕРІРµСЂРёС‚СЊ С„СЂР°Р·Сѓ",
+    clear: "РћС‡РёСЃС‚РёС‚СЊ",
+    fillGap: "Р—Р°РїРѕР»РЅРё РїСЂРѕРїСѓСЃРє",
+    enterMissingWord: "Р’РІРµРґРё РїСЂРѕРїСѓС‰РµРЅРЅРѕРµ СЃР»РѕРІРѕ",
+    reversePrompt: "РџРµСЂРµРІРµРґРё РЅР° Р°РЅРіР»РёР№СЃРєРёР№",
+    cardsAvailable: "Р”РѕСЃС‚СѓРїРЅРѕ РєР°СЂС‚РѕС‡РµРє",
+    startTraining: "РќР°С‡Р°С‚СЊ С‚СЂРµРЅРёСЂРѕРІРєСѓ",
+    trainingComplete: "РўСЂРµРЅРёСЂРѕРІРєР° Р·Р°РІРµСЂС€РµРЅР°",
+    resultsTitle: "Р РµР·СѓР»СЊС‚Р°С‚С‹ С‚СЂРµРЅРёСЂРѕРІРєРё",
+    resultsTotal: "Р’СЃРµРіРѕ РєР°СЂС‚РѕС‡РµРє",
+    resultsAccuracy: "РўРѕС‡РЅРѕСЃС‚СЊ",
+    close: "Р—Р°РєСЂС‹С‚СЊ",
+    know: "Р—РЅР°СЋ",
+    notKnow: "РќРµ Р·РЅР°СЋ",
+    repeat: "РџРѕРІС‚РѕСЂРёС‚СЊ",
+    trainAgain: "РџСЂРѕР№С‚Рё РµС‰Рµ СЂР°Р·",
+    word: "РЎР»РѕРІРѕ",
+    phrase: "Р¤СЂР°Р·Р°",
+    showAnswer: "РџРѕРєР°Р·Р°С‚СЊ РїРµСЂРµРІРѕРґ Рё РїСЂРёРјРµСЂС‹",
+    checkAnswer: "РџСЂРѕРІРµСЂРёС‚СЊ",
+    nextCard: "РЎР»РµРґСѓСЋС‰Р°СЏ РєР°СЂС‚РѕС‡РєР°",
+    finishTraining: "Р—Р°РІРµСЂС€РёС‚СЊ С‚СЂРµРЅРёСЂРѕРІРєСѓ",
+    enterTranslation: "Р’РІРµРґРё РїРµСЂРµРІРѕРґ",
+    chooseOption: "Р’С‹Р±РµСЂРё РїСЂР°РІРёР»СЊРЅС‹Р№ РїРµСЂРµРІРѕРґ",
+    correct: "Р’РµСЂРЅРѕ",
+    incorrect: "РќРµРІРµСЂРЅРѕ",
+    correctAnswer: "РџСЂР°РІРёР»СЊРЅС‹Р№ РѕС‚РІРµС‚",
+    cardProgress: "РљР°СЂС‚РѕС‡РєР°",
+    of: "РёР·",
+    dictionarySubtitle: "Р”РѕР±Р°РІР»СЏР№ СЃРІРѕРё СЃР»РѕРІР° Рё С„СЂР°Р·С‹, РїРµСЂРµРІРѕРґ Рё РґРІР° РїСЂРёРјРµСЂР°.",
+    newCard: "РќРѕРІР°СЏ РєР°СЂС‚РѕС‡РєР°",
+    termPlaceholder: "РЎР»РѕРІРѕ РёР»Рё С„СЂР°Р·Р° РЅР° Р°РЅРіР»РёР№СЃРєРѕРј",
+    translationPlaceholder: "РџРµСЂРµРІРѕРґ",
+    example1Placeholder: "РџСЂРёРјРµСЂ 1",
+    example2Placeholder: "РџСЂРёРјРµСЂ 2",
+    addToDictionary: "Р”РѕР±Р°РІРёС‚СЊ РІ СЃР»РѕРІР°СЂСЊ",
+    allCards: "Р’СЃРµ РєР°СЂС‚РѕС‡РєРё",
+    searchDictionary: "РџРѕРёСЃРє РїРѕ СЃР»РѕРІР°СЂСЋ",
+    delete: "РЈРґР°Р»РёС‚СЊ",
+    edit: "Р РµРґР°РєС‚РёСЂРѕРІР°С‚СЊ",
+    save: "РЎРѕС…СЂР°РЅРёС‚СЊ",
+    cancel: "РћС‚РјРµРЅР°",
+    settingsSubtitle: "РџРµСЂСЃРѕРЅР°Р»РёР·Р°С†РёСЏ РїСЂРёР»РѕР¶РµРЅРёСЏ.",
+    languageTitle: "РЇР·С‹Рє РёРЅС‚РµСЂС„РµР№СЃР°",
+    languageDescription: "Р’С‹Р±РµСЂРё СѓРґРѕР±РЅС‹Р№ СЏР·С‹Рє РїСЂРёР»РѕР¶РµРЅРёСЏ.",
+    themeTitle: "РўРµРјР°",
+    themeDescription: "Р’С‹Р±РµСЂРё СЃРІРµС‚Р»СѓСЋ РёР»Рё С‚РµРјРЅСѓСЋ С‚РµРјСѓ.",
+    themeLight: "РЎРІРµС‚Р»Р°СЏ",
+    themeDark: "РўРµРјРЅР°СЏ",
+    languageRussian: "Р СѓСЃСЃРєРёР№",
+    languageEnglish: "English",
+  },
+  en: {
+    home: "Home",
+    training: "Training",
+    dictionary: "Dictionary",
+    settings: "Settings",
+    homeSubtitle: "Learning stats for your words and phrases.",
+    cardsInDictionary: "Cards in dictionary",
+    learnedCards: "Learned cards",
+    knownAnswers: "Known answers",
+    needRepeat: "Need repeat",
+    accuracy: "Accuracy",
+    bestStreak: "Best streak",
+    todayProgress: "Today progress",
+    totalAttempts: "Total attempts",
+    currentStreak: "Current streak",
+    lastTraining: "Last training",
+    notYet: "not yet",
+    trainingSubtitle: "Review cards and mark if you know them or need repetition.",
+    modeTitle: "Training mode",
+    modeFlashcards: "Flashcards",
+    modeTyping: "Type answer",
+    modeMultiple: "Multiple choice",
+    modeBuilder: "Build phrase",
+    modeCloze: "Fill gap",
+    modeReverse: "Reverse translation",
+    modeSprint: "Sprint 60s",
+    modeDifficult: "Difficult words",
+    modeSrs: "Review today",
+    modeHintBuilder: "Build the phrase from shuffled words.",
+    modeHintCloze: "Fill the missing word in the sentence.",
+    modeHintReverse: "Translate from Russian to English.",
+    modeHintSprint: "60 seconds to get max correct answers.",
+    modeHintDifficult: "Practice cards where you made more mistakes.",
+    modeHintSrs: "Review cards that should be repeated today.",
+    sprintTime: "Time left",
+    sprintScore: "Score",
+    sprintBest: "Best",
+    assembledPhrase: "Built phrase",
+    checkPhrase: "Check phrase",
+    clear: "Clear",
+    fillGap: "Fill the gap",
+    enterMissingWord: "Enter missing word",
+    reversePrompt: "Translate to English",
+    cardsAvailable: "Cards available",
+    startTraining: "Start training",
+    trainingComplete: "Training complete",
+    resultsTitle: "Training results",
+    resultsTotal: "Total cards",
+    resultsAccuracy: "Accuracy",
+    close: "Close",
+    know: "Know",
+    notKnow: "Don't know",
+    repeat: "Repeat",
+    trainAgain: "Train again",
+    word: "Word",
+    phrase: "Phrase",
+    showAnswer: "Show translation and examples",
+    checkAnswer: "Check answer",
+    nextCard: "Next card",
+    finishTraining: "Finish training",
+    enterTranslation: "Enter translation",
+    chooseOption: "Choose the correct translation",
+    correct: "Correct",
+    incorrect: "Incorrect",
+    correctAnswer: "Correct answer",
+    cardProgress: "Card",
+    of: "of",
+    dictionarySubtitle: "Add your words or phrases, translation, and two examples.",
+    newCard: "New card",
+    termPlaceholder: "Word or phrase in English",
+    translationPlaceholder: "Translation",
+    example1Placeholder: "Example 1",
+    example2Placeholder: "Example 2",
+    addToDictionary: "Add to dictionary",
+    allCards: "All cards",
+    searchDictionary: "Search in dictionary",
+    delete: "Delete",
+    edit: "Edit",
+    save: "Save",
+    cancel: "Cancel",
+    settingsSubtitle: "Application personalization.",
+    languageTitle: "Interface language",
+    languageDescription: "Choose your preferred app language.",
+    themeTitle: "Theme",
+    themeDescription: "Switch between light and dark theme.",
+    themeLight: "Light",
+    themeDark: "Dark",
+    languageRussian: "Р СѓСЃСЃРєРёР№",
+    languageEnglish: "English",
+  },
+};
+
+function createId() {
+  return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+}
+
+function formatDate(date, language) {
+  const locale = language === "ru" ? "ru-RU" : "en-US";
+  return date.toLocaleDateString(locale, {
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+  });
+}
+
+function shuffle(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function normalizeText(value) {
+  return String(value || "")
+    .toLowerCase()
+    .replace(/[.,!?;:]/g, "")
+    .trim()
+    .replace(/\s+/g, " ");
+}
+
+function buildMultipleOptions(currentCard, cards) {
+  if (!currentCard) return [];
+  const expected = currentCard.translation;
+  const wrong = shuffle(
+    cards
+      .filter((card) => card.id !== currentCard.id)
+      .map((card) => card.translation)
+      .filter(Boolean),
+  )
+    .filter((value, index, arr) => arr.indexOf(value) === index)
+    .slice(0, 3);
+  return shuffle([expected, ...wrong]);
+}
+
+function splitWords(text) {
+  return String(text || "")
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+}
+
+function buildClozeData(card) {
+  if (!card) return { sentence: "", expected: "" };
+  const source = String(card.example1 || card.term || "").trim();
+  const words = splitWords(card.term);
+  const expected = words.length > 1
+    ? words.slice(0, Math.max(1, words.length - 1)).join(" ")
+    : words[0] || "";
+  if (!source || !expected) {
+    return { sentence: "____", expected };
+  }
+  const escaped = expected.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const pattern = new RegExp(`\\b${escaped}\\b`, "i");
+  if (pattern.test(source)) {
+    return { sentence: source.replace(pattern, "____"), expected };
+  }
+  return { sentence: `${source} (____)`, expected };
+}
+
+function initialCards() {
+  return [
+    {
+      id: createId(),
+      kind: "word",
+      term: "resilient",
+      translation: "СЃС‚РѕР№РєРёР№",
+      example1: "She is resilient in difficult situations.",
+      example2: "Children are often more resilient than adults.",
+      knownCount: 0,
+      repeatCount: 0,
+      source: "user",
+      studyQueued: false,
+    },
+    {
+      id: createId(),
+      kind: "phrase",
+      term: "break the ice",
+      translation: "СЂР°Р·СЂСЏРґРёС‚СЊ РѕР±СЃС‚Р°РЅРѕРІРєСѓ",
+      example1: "A joke helped break the ice at the meeting.",
+      example2: "Small talk is a good way to break the ice.",
+      knownCount: 0,
+      repeatCount: 0,
+      source: "user",
+      studyQueued: false,
+    },
+  ];
+}
+
+function initialCommonCards() {
+  return COMMON_WORDS.map((word, index) => ({
+    id: `common-${index + 1}`,
+    kind: "word",
+    term: word,
+    translation: "",
+    example1: "",
+    example2: "",
+  }));
+}
+
+function NavButton({ label, active, onPress, styles }) {
+  return (
+    <Pressable style={[styles.navButton, active && styles.navButtonActive]} onPress={onPress}>
+      <View pointerEvents="none" style={styles.navButtonGlass} />
+      <View pointerEvents="none" style={[styles.navButtonGloss, active && styles.navButtonGlossActive]} />
+      <Text style={[styles.navText, active && styles.navTextActive]}>{label}</Text>
+    </Pressable>
+  );
+}
+
+function StatCard({ label, value, styles }) {
+  return (
+    <View style={styles.statCard}>
+      <Text style={styles.statValue}>{value}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </View>
+  );
+}
+
+export default function IndexScreen() {
+  const [language, setLanguage] = useState("ru");
+  const [theme, setTheme] = useState("light");
+  const t = translations[language];
+  const styles = useMemo(() => createStyles(theme), [theme]);
+  const placeholderTextColor = theme === "light" ? "#8E8E93" : "#636366";
+
+  const [tab, setTab] = useState("home");
+  const [trainingMode, setTrainingMode] = useState("flashcards");
+  const [cards, setCards] = useState(initialCards);
+  const [stats, setStats] = useState({
+    knownAnswers: 0,
+    repeatAnswers: 0,
+    currentStreak: 0,
+    bestStreak: 0,
+    lastStudyDate: null,
+  });
+
+  const [newKind, setNewKind] = useState("word");
+  const [newTerm, setNewTerm] = useState("");
+  const [newTranslation, setNewTranslation] = useState("");
+  const [newExample1, setNewExample1] = useState("");
+  const [newExample2, setNewExample2] = useState("");
+  const [search, setSearch] = useState("");
+  const [dictionaryPage, setDictionaryPage] = useState("personal");
+  const [commonSearch, setCommonSearch] = useState("");
+  const [commonCards] = useState(initialCommonCards);
+  const [editingCardId, setEditingCardId] = useState(null);
+  const [editTerm, setEditTerm] = useState("");
+  const [editTranslation, setEditTranslation] = useState("");
+  const [editExample1, setEditExample1] = useState("");
+  const [editExample2, setEditExample2] = useState("");
+  const [typedAnswer, setTypedAnswer] = useState("");
+  const [typedFeedback, setTypedFeedback] = useState(null);
+  const [selectedOption, setSelectedOption] = useState("");
+  const [multipleFeedback, setMultipleFeedback] = useState(null);
+  const [builderSelection, setBuilderSelection] = useState([]);
+  const [builderFeedback, setBuilderFeedback] = useState(null);
+  const [clozeInput, setClozeInput] = useState("");
+  const [clozeFeedback, setClozeFeedback] = useState(null);
+  const [sprintTimeLeft, setSprintTimeLeft] = useState(60);
+  const [sprintCorrect, setSprintCorrect] = useState(0);
+  const [sprintTotal, setSprintTotal] = useState(0);
+  const [sprintBest, setSprintBest] = useState(0);
+  const [sessionKnown, setSessionKnown] = useState(0);
+  const [sessionRepeat, setSessionRepeat] = useState(0);
+  const [showResultModal, setShowResultModal] = useState(false);
+  const [pendingTrainingMode, setPendingTrainingMode] = useState<string | null>(null);
+  const correctPulse = useRef(new Animated.Value(1)).current;
+  const previousSessionFinished = useRef(false);
+
+  const [session, setSession] = useState({
+    started: false,
+    order: [],
+    index: 0,
+    revealed: false,
+    finished: false,
+  });
+
+  const totalAttempts = stats.knownAnswers + stats.repeatAnswers;
+  const progressPercent = totalAttempts === 0 ? 0 : Math.round((stats.knownAnswers / totalAttempts) * 100);
+  const learnedCards = cards.filter((card) => card.knownCount > 0).length;
+  const totalXp = stats.knownAnswers * 10;
+  const level = Math.floor(totalXp / 100) + 1;
+  const xpInLevel = totalXp % 100;
+  const xpToNextLevel = 100 - xpInLevel;
+
+  const filteredCards = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return cards;
+    return cards.filter((card) => {
+      const text = `${card.term} ${card.translation} ${card.example1} ${card.example2}`.toLowerCase();
+      return text.includes(q);
+    });
+  }, [cards, search]);
+  const filteredCommonCards = useMemo(() => {
+    const q = commonSearch.trim().toLowerCase();
+    if (!q) return commonCards;
+    return commonCards.filter((card) => {
+      const text = `${card.term} ${card.translation} ${card.example1} ${card.example2}`.toLowerCase();
+      return text.includes(q);
+    });
+  }, [commonCards, commonSearch]);
+
+  const currentCard = useMemo(() => {
+    if (!session.started || session.finished) return null;
+    const cardId = session.order[session.index];
+    return cards.find((card) => card.id === cardId) || null;
+  }, [cards, session]);
+
+  const multipleOptions = useMemo(
+    () => buildMultipleOptions(currentCard, cards),
+    [currentCard, cards],
+  );
+  const builderWordOptions = useMemo(() => {
+    if (!currentCard) return [];
+    const baseWords = splitWords(currentCard.term);
+    const withDecoys = baseWords.length <= 1
+      ? [
+          ...baseWords,
+          ...shuffle(
+            cards
+              .filter((card) => card.id !== currentCard.id)
+              .flatMap((card) => splitWords(card.term))
+              .filter(Boolean),
+          ).slice(0, 3),
+        ]
+      : baseWords;
+    return shuffle(withDecoys).map((word, index) => ({ id: `${word}-${index}`, word }));
+  }, [cards, currentCard]);
+  const clozeData = useMemo(() => buildClozeData(currentCard), [currentCard]);
+  const sessionCards = useMemo(() => {
+    if (trainingMode === "difficult") {
+      const hard = [...cards]
+        .filter((card) => card.repeatCount > card.knownCount || card.repeatCount >= 2)
+        .sort((a, b) => (b.repeatCount - b.knownCount) - (a.repeatCount - a.knownCount));
+      return hard.length > 0 ? hard : cards;
+    }
+    if (trainingMode === "srs") {
+      const due = cards.filter((card) => card.repeatCount > 0 || (card.knownCount === 0 && card.repeatCount === 0));
+      return due.length > 0 ? due : cards;
+    }
+    return cards;
+  }, [cards, trainingMode]);
+  const cardsAvailableCount = sessionCards.length;
+  const canCheckTypedAnswer = typedAnswer.trim().length > 0 && !typedFeedback;
+  const sessionTotal = sessionKnown + sessionRepeat;
+  const sessionAccuracy = sessionTotal === 0 ? 0 : Math.round((sessionKnown / sessionTotal) * 100);
+
+  useEffect(() => {
+    if (!session.started || session.finished || trainingMode !== "sprint") return undefined;
+    const timerId = setInterval(() => {
+      setSprintTimeLeft((prev) => {
+        if (prev <= 1) {
+          setSession((state) => ({ ...state, finished: true, revealed: false }));
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+    return () => clearInterval(timerId);
+  }, [session.finished, session.started, trainingMode]);
+
+  useEffect(() => {
+    const justFinished = session.started && session.finished && !previousSessionFinished.current;
+    if (justFinished) {
+      if (trainingMode === "sprint") {
+        setSprintBest((prev) => Math.max(prev, sprintCorrect));
+      }
+      setShowResultModal(true);
+    }
+    previousSessionFinished.current = session.finished;
+  }, [session.finished, session.started, sprintCorrect, trainingMode]);
+
+  function getModeHint() {
+    if (trainingMode === "builder") return t.modeHintBuilder;
+    if (trainingMode === "cloze") return t.modeHintCloze;
+    if (trainingMode === "reverse") return t.modeHintReverse;
+    if (trainingMode === "sprint") return t.modeHintSprint;
+    if (trainingMode === "difficult") return t.modeHintDifficult;
+    if (trainingMode === "srs") return t.modeHintSrs;
+    return "";
+  }
+
+  const trainingModes = useMemo(
+    () => [
+      { id: "flashcards", label: t.modeFlashcards },
+      { id: "typing", label: t.modeTyping },
+      { id: "multiple", label: t.modeMultiple },
+      { id: "builder", label: t.modeBuilder },
+      { id: "cloze", label: t.modeCloze },
+      { id: "reverse", label: t.modeReverse },
+      { id: "sprint", label: t.modeSprint },
+      { id: "difficult", label: t.modeDifficult },
+      { id: "srs", label: t.modeSrs },
+    ],
+    [t],
+  );
+
+  function switchTrainingMode(nextMode) {
+    if (nextMode === trainingMode) return;
+    setTrainingMode(nextMode);
+    setShowResultModal(false);
+    setPendingTrainingMode(null);
+    resetRoundState();
+    setSession({
+      started: false,
+      order: [],
+      index: 0,
+      revealed: false,
+      finished: false,
+    });
+    previousSessionFinished.current = false;
+  }
+
+  function requestTrainingModeSwitch(nextMode) {
+    if (nextMode === trainingMode) return;
+    if (session.started && !session.finished) {
+      setPendingTrainingMode(nextMode);
+      return;
+    }
+    switchTrainingMode(nextMode);
+  }
+
+  function confirmTrainingModeSwitch() {
+    if (!pendingTrainingMode) return;
+    switchTrainingMode(pendingTrainingMode);
+  }
+
+  function resetRoundState() {
+    setTypedAnswer("");
+    setTypedFeedback(null);
+    setSelectedOption("");
+    setMultipleFeedback(null);
+    setBuilderSelection([]);
+    setBuilderFeedback(null);
+    setClozeInput("");
+    setClozeFeedback(null);
+    correctPulse.setValue(1);
+  }
+
+  function addCard() {
+    const term = newTerm.trim();
+    const translation = newTranslation.trim();
+    const example1 = newExample1.trim();
+    const example2 = newExample2.trim();
+
+    // Minimal required data: term + translation + at least one example.
+    if (!term || !translation || (!example1 && !example2)) {
+      return;
+    }
+
+    const nextCard = {
+      id: createId(),
+      kind: newKind,
+      term,
+      translation,
+      example1: example1 || example2,
+      example2,
+      knownCount: 0,
+      repeatCount: 0,
+      source: "user",
+      studyQueued: false,
+    };
+
+    setCards((prev) => [nextCard, ...prev]);
+    setNewTerm("");
+    setNewTranslation("");
+    setNewExample1("");
+    setNewExample2("");
+  }
+
+  function addCommonCard(card, markForStudy = false) {
+    setCards((prev) => {
+      const alreadyExists = prev.some((item) => normalizeText(item.term) === normalizeText(card.term));
+      if (alreadyExists) return prev;
+      return [
+        {
+          id: createId(),
+          kind: card.kind,
+          term: card.term,
+          translation: card.translation || (language === "ru" ? "добавь перевод" : "add translation"),
+          example1: card.example1 || card.term,
+          example2: card.example2 || "",
+          knownCount: 0,
+          repeatCount: markForStudy ? 1 : 0,
+          source: "common",
+          studyQueued: markForStudy,
+        },
+        ...prev,
+      ];
+    });
+    setDictionaryPage("personal");
+  }
+
+  function removeCard(id) {
+    setCards((prev) => prev.filter((card) => card.id !== id));
+    if (editingCardId === id) {
+      cancelEditingCard();
+    }
+  }
+
+  function startEditingCard(card) {
+    setEditingCardId(card.id);
+    setEditTerm(card.term);
+    setEditTranslation(card.translation);
+    setEditExample1(card.example1);
+    setEditExample2(card.example2);
+  }
+
+  function cancelEditingCard() {
+    setEditingCardId(null);
+    setEditTerm("");
+    setEditTranslation("");
+    setEditExample1("");
+    setEditExample2("");
+  }
+
+  function saveEditingCard() {
+    if (!editingCardId) return;
+
+    const term = editTerm.trim();
+    const translation = editTranslation.trim();
+    const example1 = editExample1.trim();
+    const example2 = editExample2.trim();
+
+    if (!term || !translation || (!example1 && !example2)) {
+      return;
+    }
+
+    setCards((prev) =>
+      prev.map((card) =>
+        card.id === editingCardId
+          ? {
+              ...card,
+              term,
+              translation,
+              example1: example1 || example2,
+              example2,
+            }
+          : card,
+      ),
+    );
+    cancelEditingCard();
+  }
+
+  function startTraining() {
+    if (sessionCards.length === 0) return;
+    resetRoundState();
+    setShowResultModal(false);
+    previousSessionFinished.current = false;
+    setSprintTimeLeft(60);
+    setSprintCorrect(0);
+    setSprintTotal(0);
+    setSessionKnown(0);
+    setSessionRepeat(0);
+    setSession({
+      started: true,
+      order: shuffle(sessionCards.map((card) => card.id)),
+      index: 0,
+      revealed: false,
+      finished: false,
+    });
+  }
+
+  function revealAnswer() {
+    setSession((prev) => ({ ...prev, revealed: true }));
+  }
+
+  function submitAnswer(result) {
+    if (!currentCard) return;
+    const isKnow = result === "know";
+    setSessionKnown((prev) => prev + (isKnow ? 1 : 0));
+    setSessionRepeat((prev) => prev + (isKnow ? 0 : 1));
+
+    setCards((prev) =>
+      prev.map((card) => {
+        if (card.id !== currentCard.id) return card;
+        if (isKnow) {
+          return { ...card, knownCount: card.knownCount + 1 };
+        }
+        return { ...card, repeatCount: card.repeatCount + 1 };
+      }),
+    );
+
+    setStats((prev) => {
+      const nextCurrentStreak = isKnow ? prev.currentStreak + 1 : 0;
+      return {
+        knownAnswers: prev.knownAnswers + (isKnow ? 1 : 0),
+        repeatAnswers: prev.repeatAnswers + (isKnow ? 0 : 1),
+        currentStreak: nextCurrentStreak,
+        bestStreak: Math.max(prev.bestStreak, nextCurrentStreak),
+        lastStudyDate: formatDate(new Date(), language),
+      };
+    });
+
+    setSession((prev) => {
+      const nextIndex = prev.index + 1;
+      if (nextIndex >= prev.order.length) {
+        return { ...prev, finished: true, revealed: false };
+      }
+      return { ...prev, index: nextIndex, revealed: false };
+    });
+    resetRoundState();
+  }
+
+  function checkTypedAnswer() {
+    if (!currentCard) return;
+    const user = normalizeText(typedAnswer);
+    if (!user) return;
+    const expected = normalizeText(
+      trainingMode === "reverse"
+        ? currentCard.term
+        : currentCard.translation,
+    );
+    const ok = user === expected;
+    setTypedFeedback({
+      ok,
+      expected: trainingMode === "reverse" ? currentCard.term : currentCard.translation,
+    });
+  }
+
+  function onSelectMultipleOption(option) {
+    if (!currentCard || multipleFeedback) return;
+    const ok = option === currentCard.translation;
+    setSelectedOption(option);
+    setMultipleFeedback({ ok, expected: currentCard.translation, selected: option });
+
+    if (ok) {
+      Animated.sequence([
+        Animated.timing(correctPulse, {
+          toValue: 1.05,
+          duration: 140,
+          useNativeDriver: true,
+        }),
+        Animated.spring(correctPulse, {
+          toValue: 1,
+          friction: 4,
+          tension: 60,
+          useNativeDriver: true,
+        }),
+      ]).start();
+    }
+  }
+
+  function onSelectBuilderWord(item) {
+    if (builderFeedback) return;
+    setBuilderSelection((prev) => [...prev, item]);
+  }
+
+  function onRemoveBuilderWord(index) {
+    if (builderFeedback) return;
+    setBuilderSelection((prev) => prev.filter((_, itemIndex) => itemIndex !== index));
+  }
+
+  function clearBuilder() {
+    if (builderFeedback) return;
+    setBuilderSelection([]);
+  }
+
+  function checkBuilderAnswer() {
+    if (!currentCard || builderSelection.length === 0) return;
+    const built = normalizeText(builderSelection.map((item) => item.word).join(" "));
+    const expected = normalizeText(currentCard.term);
+    const ok = built === expected;
+    setBuilderFeedback({ ok, expected: currentCard.term });
+  }
+
+  function checkClozeAnswer() {
+    if (!currentCard || !clozeData.expected) return;
+    const user = normalizeText(clozeInput);
+    if (!user) return;
+    const expected = normalizeText(clozeData.expected);
+    const ok = user === expected;
+    setClozeFeedback({ ok, expected: clozeData.expected });
+  }
+
+  function onSprintSelectOption(option) {
+    if (!currentCard || session.finished) return;
+    const ok = option === currentCard.translation;
+    setSelectedOption(option);
+    setMultipleFeedback({ ok, expected: currentCard.translation, selected: option });
+    setSprintTotal((prev) => prev + 1);
+    if (ok) setSprintCorrect((prev) => prev + 1);
+    setTimeout(() => {
+      submitAnswer(ok ? "know" : "repeat");
+    }, 120);
+  }
+
+  function finishTrainingEarly() {
+    if (trainingMode === "sprint") {
+      setSprintBest((prev) => Math.max(prev, sprintCorrect));
+    }
+    setSession((prev) => ({
+      ...prev,
+      started: true,
+      finished: true,
+      revealed: false,
+    }));
+    resetRoundState();
+  }
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <View pointerEvents="none" style={styles.bgGlowTop} />
+      <View pointerEvents="none" style={styles.bgGlowMiddle} />
+      <View pointerEvents="none" style={styles.bgGlowBottom} />
+
+      <ScrollView contentContainerStyle={styles.container}>
+        {tab === "home" && (
+          <>
+            <Text style={styles.title}>{t.home}</Text>
+            <Text style={styles.subtitle}>{t.homeSubtitle}</Text>
+
+            <View style={styles.heroCard}>
+              <Text style={styles.heroTitle}>{language === "ru" ? "РўРІРѕР№ РїСЂРѕРіСЂРµСЃСЃ" : "Your progress"}</Text>
+              <Text style={styles.heroSubtitle}>{language === "ru" ? "РџСЂРѕРєР°С‡РёРІР°Р№ СЃР»РѕРІР°СЂСЊ РєР°Р¶РґС‹Р№ РґРµРЅСЊ" : "Level up your vocabulary every day"}</Text>
+              <View style={styles.heroStatsRow}>
+                <View style={styles.heroBadge}>
+                  <Text style={styles.heroBadgeLabel}>{language === "ru" ? "РЈСЂРѕРІРµРЅСЊ" : "Level"}</Text>
+                  <Text style={styles.heroBadgeValue}>{level}</Text>
+                </View>
+                <View style={styles.heroBadge}>
+                  <Text style={styles.heroBadgeLabel}>XP</Text>
+                  <Text style={styles.heroBadgeValue}>{totalXp}</Text>
+                </View>
+              </View>
+              <View style={styles.xpTrack}>
+                <View style={[styles.xpFill, { width: `${xpInLevel}%` }]} />
+              </View>
+              <Text style={styles.heroHint}>
+                {language === "ru" ? "Р”Рѕ СЃР»РµРґСѓСЋС‰РµРіРѕ СѓСЂРѕРІРЅСЏ" : "To next level"}: {xpToNextLevel} XP
+              </Text>
+            </View>
+
+            <View style={styles.statsGrid}>
+              <StatCard label={t.cardsInDictionary} value={cards.length} styles={styles} />
+              <StatCard label={t.learnedCards} value={learnedCards} styles={styles} />
+              <StatCard label={t.knownAnswers} value={stats.knownAnswers} styles={styles} />
+              <StatCard label={t.needRepeat} value={stats.repeatAnswers} styles={styles} />
+              <StatCard label={t.accuracy} value={`${progressPercent}%`} styles={styles} />
+              <StatCard label={t.bestStreak} value={stats.bestStreak} styles={styles} />
+            </View>
+
+            <View style={styles.panel}>
+              <Text style={styles.panelTitle}>{t.todayProgress}</Text>
+              <Text style={styles.panelText}>{t.totalAttempts}: {totalAttempts}</Text>
+              <Text style={styles.panelText}>{t.currentStreak}: {stats.currentStreak}</Text>
+              <Text style={styles.panelText}>{t.lastTraining}: {stats.lastStudyDate || t.notYet}</Text>
+            </View>
+          </>
+        )}
+
+        {tab === "training" && (
+          <>
+            <Text style={styles.title}>{t.training}</Text>
+            <Text style={styles.subtitle}>{t.trainingSubtitle}</Text>
+
+            <View style={styles.panel}>
+              <Text style={styles.panelTitle}>{t.modeTitle}</Text>
+              <View style={styles.modeGrid}>
+                {trainingModes.map((mode) => (
+                  <Pressable
+                    key={mode.id}
+                    style={[styles.modeCard, trainingMode === mode.id && styles.modeCardActive]}
+                    onPress={() => requestTrainingModeSwitch(mode.id)}
+                  >
+                    <Text style={[styles.modeText, trainingMode === mode.id && styles.modeTextActive]}>{mode.label}</Text>
+                  </Pressable>
+                ))}
+              </View>
+              {!!getModeHint() && <Text style={styles.modeHintText}>{getModeHint()}</Text>}
+            </View>
+
+            {!session.started && (
+              <View style={styles.panel}>
+                <Text style={styles.panelText}>{t.cardsAvailable}: {cardsAvailableCount}</Text>
+                <Pressable style={styles.primaryButton} onPress={startTraining}>
+                  <Text style={styles.primaryButtonText}>{t.startTraining}</Text>
+                </Pressable>
+              </View>
+            )}
+
+            {session.started && session.finished && (
+              <View style={styles.panel}>
+                <Text style={styles.panelTitle}>{t.trainingComplete}</Text>
+                {trainingMode === "sprint" ? (
+                  <>
+                    <Text style={styles.panelText}>{t.sprintScore}: {sprintCorrect}/{sprintTotal}</Text>
+                    <Text style={styles.panelText}>{t.sprintBest}: {sprintBest}</Text>
+                  </>
+                ) : (
+                  <>
+                    <Text style={styles.panelText}>{t.know}: {sessionKnown}</Text>
+                    <Text style={styles.panelText}>{t.repeat}: {sessionRepeat}</Text>
+                  </>
+                )}
+                <Pressable style={styles.primaryButton} onPress={startTraining}>
+                  <Text style={styles.primaryButtonText}>{t.trainAgain}</Text>
+                </Pressable>
+              </View>
+            )}
+
+            {currentCard && !session.finished && (
+              <View style={styles.panel}>
+                <Text style={styles.tag}>{currentCard.kind === "word" ? t.word : t.phrase}</Text>
+                <Text style={styles.term}>
+                  {(trainingMode === "reverse" || trainingMode === "builder" || trainingMode === "cloze")
+                    ? currentCard.translation
+                    : currentCard.term}
+                </Text>
+                {trainingMode === "sprint" && (
+                  <Text style={styles.sprintMetaText}>
+                    {t.sprintTime}: {sprintTimeLeft}s | {t.sprintScore}: {sprintCorrect}/{sprintTotal}
+                  </Text>
+                )}
+
+                {trainingMode === "flashcards" && !session.revealed && (
+                  <Pressable style={styles.secondaryButton} onPress={revealAnswer}>
+                    <Text style={styles.secondaryButtonText}>{t.showAnswer}</Text>
+                  </Pressable>
+                )}
+
+                {trainingMode === "flashcards" && session.revealed && (
+                  <>
+                    <Text style={styles.translation}>{currentCard.translation}</Text>
+                    <Text style={styles.example}>1. {currentCard.example1}</Text>
+                    <Text style={styles.example}>2. {currentCard.example2}</Text>
+                    <View style={styles.answerRow}>
+                      <Pressable style={styles.repeatButton} onPress={() => submitAnswer("repeat")}>
+                        <Text style={styles.primaryButtonText}>{t.notKnow}</Text>
+                      </Pressable>
+                      <Pressable style={styles.knowButton} onPress={() => submitAnswer("know")}>
+                        <Text style={styles.primaryButtonText}>{t.know}</Text>
+                      </Pressable>
+                    </View>
+                  </>
+                )}
+
+                {trainingMode === "typing" && (
+                  <>
+                    <Text style={styles.translation}>{t.enterTranslation}</Text>
+                    <TextInput
+                      value={typedAnswer}
+                      onChangeText={setTypedAnswer}
+                      editable={!typedFeedback}
+                      placeholder={t.enterTranslation}
+                      placeholderTextColor={placeholderTextColor}
+                      style={styles.input}
+                    />
+                    {!typedFeedback && (
+                      <Pressable
+                        style={[styles.checkButton, canCheckTypedAnswer ? styles.checkButtonActive : styles.checkButtonDisabled]}
+                        onPress={checkTypedAnswer}
+                        disabled={!canCheckTypedAnswer}
+                      >
+                        <Text style={[styles.checkButtonText, canCheckTypedAnswer ? null : styles.checkButtonTextDisabled]}>{t.checkAnswer}</Text>
+                      </Pressable>
+                    )}
+                    {typedFeedback && (
+                      <>
+                        <Text style={[styles.feedbackText, typedFeedback.ok ? styles.feedbackOk : styles.feedbackBad]}>
+                          {typedFeedback.ok ? t.correct : `${t.incorrect}. ${t.correctAnswer}: ${typedFeedback.expected}`}
+                        </Text>
+                        <Pressable style={styles.primaryButton} onPress={() => submitAnswer(typedFeedback.ok ? "know" : "repeat")}>
+                          <Text style={styles.primaryButtonText}>{t.nextCard}</Text>
+                        </Pressable>
+                      </>
+                    )}
+                  </>
+                )}
+
+                {(trainingMode === "multiple" || trainingMode === "difficult" || trainingMode === "srs" || trainingMode === "sprint") && (
+                  <>
+                    <Text style={styles.translation}>{t.chooseOption}</Text>
+                    <View style={styles.optionsWrap}>
+                      {multipleOptions.map((option) => (
+                        <Animated.View
+                          key={option}
+                          style={[
+                            styles.optionAnimatedWrap,
+                            multipleFeedback?.ok && option === multipleFeedback.expected
+                              ? { transform: [{ scale: correctPulse }] }
+                              : null,
+                          ]}
+                        >
+                          <Pressable
+                            style={[
+                              styles.optionButton,
+                              selectedOption === option && styles.optionButtonSelected,
+                              multipleFeedback?.ok && option === multipleFeedback.expected && styles.optionButtonCorrect,
+                              multipleFeedback && !multipleFeedback.ok && option === multipleFeedback.selected && styles.optionButtonWrong,
+                            ]}
+                            onPress={() => (trainingMode === "sprint" ? onSprintSelectOption(option) : onSelectMultipleOption(option))}
+                          >
+                            <Text
+                              style={[
+                                styles.optionText,
+                                (multipleFeedback?.ok && option === multipleFeedback.expected) ||
+                                (multipleFeedback && !multipleFeedback.ok && option === multipleFeedback.selected)
+                                  ? styles.optionTextOnStrong
+                                  : null,
+                              ]}
+                            >
+                              {option}
+                            </Text>
+                          </Pressable>
+                        </Animated.View>
+                      ))}
+                    </View>
+                    {multipleFeedback && (
+                      <>
+                        <Text style={[styles.feedbackText, multipleFeedback.ok ? styles.feedbackOk : styles.feedbackBad]}>
+                          {multipleFeedback.ok ? t.correct : `${t.incorrect}. ${t.correctAnswer}: ${multipleFeedback.expected}`}
+                        </Text>
+                        {trainingMode !== "sprint" && (
+                          <Pressable style={styles.primaryButton} onPress={() => submitAnswer(multipleFeedback.ok ? "know" : "repeat")}>
+                            <Text style={styles.primaryButtonText}>{t.nextCard}</Text>
+                          </Pressable>
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
+
+                {trainingMode === "reverse" && (
+                  <>
+                    <Text style={styles.translation}>{t.reversePrompt}</Text>
+                    <TextInput
+                      value={typedAnswer}
+                      onChangeText={setTypedAnswer}
+                      editable={!typedFeedback}
+                      placeholder={t.enterTranslation}
+                      placeholderTextColor={placeholderTextColor}
+                      style={styles.input}
+                    />
+                    {!typedFeedback && (
+                      <Pressable
+                        style={[styles.checkButton, canCheckTypedAnswer ? styles.checkButtonActive : styles.checkButtonDisabled]}
+                        onPress={checkTypedAnswer}
+                        disabled={!canCheckTypedAnswer}
+                      >
+                        <Text style={[styles.checkButtonText, canCheckTypedAnswer ? null : styles.checkButtonTextDisabled]}>{t.checkAnswer}</Text>
+                      </Pressable>
+                    )}
+                    {typedFeedback && (
+                      <>
+                        <Text style={[styles.feedbackText, typedFeedback.ok ? styles.feedbackOk : styles.feedbackBad]}>
+                          {typedFeedback.ok ? t.correct : `${t.incorrect}. ${t.correctAnswer}: ${typedFeedback.expected}`}
+                        </Text>
+                        <Pressable style={styles.primaryButton} onPress={() => submitAnswer(typedFeedback.ok ? "know" : "repeat")}>
+                          <Text style={styles.primaryButtonText}>{t.nextCard}</Text>
+                        </Pressable>
+                      </>
+                    )}
+                  </>
+                )}
+
+                {trainingMode === "cloze" && (
+                  <>
+                    <Text style={styles.translation}>{t.fillGap}</Text>
+                    <Text style={styles.example}>{clozeData.sentence}</Text>
+                    <TextInput
+                      value={clozeInput}
+                      onChangeText={setClozeInput}
+                      editable={!clozeFeedback}
+                      placeholder={t.enterMissingWord}
+                      placeholderTextColor={placeholderTextColor}
+                      style={styles.input}
+                    />
+                    {!clozeFeedback && (
+                      <Pressable
+                        style={[styles.checkButton, clozeInput.trim().length > 0 ? styles.checkButtonActive : styles.checkButtonDisabled]}
+                        onPress={checkClozeAnswer}
+                        disabled={clozeInput.trim().length === 0}
+                      >
+                        <Text style={[styles.checkButtonText, clozeInput.trim().length > 0 ? null : styles.checkButtonTextDisabled]}>{t.checkAnswer}</Text>
+                      </Pressable>
+                    )}
+                    {clozeFeedback && (
+                      <>
+                        <Text style={[styles.feedbackText, clozeFeedback.ok ? styles.feedbackOk : styles.feedbackBad]}>
+                          {clozeFeedback.ok ? t.correct : `${t.incorrect}. ${t.correctAnswer}: ${clozeFeedback.expected}`}
+                        </Text>
+                        <Pressable style={styles.primaryButton} onPress={() => submitAnswer(clozeFeedback.ok ? "know" : "repeat")}>
+                          <Text style={styles.primaryButtonText}>{t.nextCard}</Text>
+                        </Pressable>
+                      </>
+                    )}
+                  </>
+                )}
+
+                {trainingMode === "builder" && (
+                  <>
+                    <Text style={styles.translation}>{t.modeHintBuilder}</Text>
+                    <View style={styles.builderSelectedWrap}>
+                      {builderSelection.length > 0 && (
+                        builderSelection.map((item, index) => (
+                          <Pressable key={`${item.id}-selected`} style={styles.builderSelectedChip} onPress={() => onRemoveBuilderWord(index)}>
+                            <Text style={styles.builderSelectedText}>{item.word}</Text>
+                          </Pressable>
+                        ))
+                      )}
+                    </View>
+
+                    <View style={styles.builderOptionsWrap}>
+                      {builderWordOptions
+                        .filter((item) => !builderSelection.some((selected) => selected.id === item.id))
+                        .map((item) => (
+                          <Pressable key={item.id} style={styles.builderOptionChip} onPress={() => onSelectBuilderWord(item)}>
+                            <Text style={styles.builderOptionText}>{item.word}</Text>
+                          </Pressable>
+                        ))}
+                    </View>
+
+                    {!builderFeedback && (
+                      <View style={styles.answerRow}>
+                        <Pressable style={styles.builderClearButton} onPress={clearBuilder}>
+                          <Text style={styles.builderActionText}>{t.clear}</Text>
+                        </Pressable>
+                        <Pressable style={styles.builderCheckButton} onPress={checkBuilderAnswer}>
+                          <Text style={[styles.builderActionText, styles.builderActionTextOnAccent]}>{t.checkPhrase}</Text>
+                        </Pressable>
+                      </View>
+                    )}
+                    {builderFeedback && (
+                      <>
+                        <Text style={[styles.feedbackText, builderFeedback.ok ? styles.feedbackOk : styles.feedbackBad]}>
+                          {builderFeedback.ok ? t.correct : `${t.incorrect}. ${t.correctAnswer}: ${builderFeedback.expected}`}
+                        </Text>
+                        <Pressable style={styles.primaryButton} onPress={() => submitAnswer(builderFeedback.ok ? "know" : "repeat")}>
+                          <Text style={styles.primaryButtonText}>{t.nextCard}</Text>
+                        </Pressable>
+                      </>
+                    )}
+                  </>
+                )}
+
+                {trainingMode !== "sprint" && (
+                  <Text style={styles.progressText}>
+                    {t.cardProgress} {session.index + 1} {t.of} {session.order.length}
+                  </Text>
+                )}
+
+                <Pressable style={styles.finishButton} onPress={finishTrainingEarly}>
+                  <Text style={styles.finishButtonText}>{t.finishTraining}</Text>
+                </Pressable>
+              </View>
+            )}
+          </>
+        )}
+
+        {tab === "dictionary" && (
+          <>
+            <Text style={styles.title}>{t.dictionary}</Text>
+            <Text style={styles.subtitle}>{t.dictionarySubtitle}</Text>
+            <View style={styles.dictionarySwitchRow}>
+              <Pressable
+                style={[styles.dictionarySwitchButton, dictionaryPage === "personal" && styles.dictionarySwitchButtonActive]}
+                onPress={() => setDictionaryPage("personal")}
+              >
+                <Text style={[styles.dictionarySwitchText, dictionaryPage === "personal" && styles.dictionarySwitchTextActive]}>
+                  {language === "ru" ? "Р›РёС‡РЅС‹Р№ СЃР»РѕРІР°СЂСЊ" : "My dictionary"}
+                </Text>
+              </Pressable>
+              <Pressable
+                style={[styles.dictionarySwitchButton, dictionaryPage === "common" && styles.dictionarySwitchButtonActive]}
+                onPress={() => setDictionaryPage("common")}
+              >
+                <Text style={[styles.dictionarySwitchText, dictionaryPage === "common" && styles.dictionarySwitchTextActive]}>
+                  {language === "ru" ? "РћР±С‰РёР№ СЃР»РѕРІР°СЂСЊ" : "Common dictionary"}
+                </Text>
+              </Pressable>
+            </View>
+
+            {dictionaryPage === "personal" ? (
+              <>
+                <View style={styles.panel}>
+                  <Text style={styles.panelTitle}>{t.newCard}</Text>
+                  <View style={styles.kindRow}>
+                    <Pressable style={[styles.kindChip, newKind === "word" && styles.kindChipActive]} onPress={() => setNewKind("word")}>
+                      <Text style={[styles.kindText, newKind === "word" && styles.kindTextActive]}>{t.word}</Text>
+                    </Pressable>
+                    <Pressable style={[styles.kindChip, newKind === "phrase" && styles.kindChipActive]} onPress={() => setNewKind("phrase")}>
+                      <Text style={[styles.kindText, newKind === "phrase" && styles.kindTextActive]}>{t.phrase}</Text>
+                    </Pressable>
+                  </View>
+
+                  <TextInput
+                    value={newTerm}
+                    onChangeText={setNewTerm}
+                    placeholder={t.termPlaceholder}
+                    placeholderTextColor={placeholderTextColor}
+                    style={styles.input}
+                  />
+                  <TextInput
+                    value={newTranslation}
+                    onChangeText={setNewTranslation}
+                    placeholder={t.translationPlaceholder}
+                    placeholderTextColor={placeholderTextColor}
+                    style={styles.input}
+                  />
+                  <TextInput
+                    value={newExample1}
+                    onChangeText={setNewExample1}
+                    placeholder={t.example1Placeholder}
+                    placeholderTextColor={placeholderTextColor}
+                    style={styles.input}
+                  />
+                  <TextInput
+                    value={newExample2}
+                    onChangeText={setNewExample2}
+                    placeholder={t.example2Placeholder}
+                    placeholderTextColor={placeholderTextColor}
+                    style={styles.input}
+                  />
+
+                  <Pressable style={styles.primaryButton} onPress={addCard}>
+                    <Text style={styles.primaryButtonText}>{t.addToDictionary}</Text>
+                  </Pressable>
+                </View>
+
+                <View style={styles.panel}>
+                  <Text style={styles.panelTitle}>
+                    {language === "ru" ? "Р”РѕР±Р°РІР»РµРЅРЅС‹Рµ Рё РЅР° РёР·СѓС‡РµРЅРёРё" : "Added and queued for study"}
+                  </Text>
+                  <TextInput
+                    value={search}
+                    onChangeText={setSearch}
+                    placeholder={t.searchDictionary}
+                    placeholderTextColor={placeholderTextColor}
+                    style={styles.input}
+                  />
+
+                  {filteredCards.map((card) => (
+                    <View key={card.id} style={styles.cardItem}>
+                      {editingCardId === card.id ? (
+                        <>
+                          <TextInput
+                            value={editTerm}
+                            onChangeText={setEditTerm}
+                            placeholder={t.termPlaceholder}
+                            placeholderTextColor={placeholderTextColor}
+                            style={styles.input}
+                          />
+                          <TextInput
+                            value={editTranslation}
+                            onChangeText={setEditTranslation}
+                            placeholder={t.translationPlaceholder}
+                            placeholderTextColor={placeholderTextColor}
+                            style={styles.input}
+                          />
+                          <TextInput
+                            value={editExample1}
+                            onChangeText={setEditExample1}
+                            placeholder={t.example1Placeholder}
+                            placeholderTextColor={placeholderTextColor}
+                            style={styles.input}
+                          />
+                          <TextInput
+                            value={editExample2}
+                            onChangeText={setEditExample2}
+                            placeholder={t.example2Placeholder}
+                            placeholderTextColor={placeholderTextColor}
+                            style={styles.input}
+                          />
+
+                          <View style={styles.cardActionsRow}>
+                            <Pressable style={styles.editButton} onPress={saveEditingCard}>
+                              <Text style={styles.editText}>{t.save}</Text>
+                            </Pressable>
+                            <Pressable style={styles.deleteButton} onPress={cancelEditingCard}>
+                              <Text style={styles.deleteText}>{t.cancel}</Text>
+                            </Pressable>
+                          </View>
+                        </>
+                      ) : (
+                        <>
+                          <Text style={styles.cardTerm}>{card.term}</Text>
+                          <Text style={styles.cardTranslation}>{card.translation}</Text>
+                          <Text style={styles.cardExample}>1. {card.example1}</Text>
+                          <Text style={styles.cardExample}>2. {card.example2}</Text>
+                          <Text style={styles.cardMeta}>
+                            {t.know}: {card.knownCount} | {t.repeat}: {card.repeatCount}
+                            {card.source === "common" ? ` | ${language === "ru" ? "РёР· РѕР±С‰РµРіРѕ СЃР»РѕРІР°СЂСЏ" : "from common dictionary"}` : ""}
+                          </Text>
+
+                          <View style={styles.cardActionsRow}>
+                            <Pressable style={styles.editButton} onPress={() => startEditingCard(card)}>
+                              <Text style={styles.editText}>{t.edit}</Text>
+                            </Pressable>
+                            <Pressable style={styles.deleteButton} onPress={() => removeCard(card.id)}>
+                              <Text style={styles.deleteText}>{t.delete}</Text>
+                            </Pressable>
+                          </View>
+                        </>
+                      )}
+                    </View>
+                  ))}
+                </View>
+              </>
+            ) : (
+              <View style={styles.panel}>
+                <Text style={styles.panelTitle}>{language === "ru" ? "РћР±С‰РёР№ СЃР»РѕРІР°СЂСЊ" : "Common dictionary"}</Text>
+                <Text style={styles.panelText}>
+                  {language === "ru"
+                    ? "Р’С‹Р±РёСЂР°Р№ СЃР»РѕРІР° Рё РѕС‚РїСЂР°РІР»СЏР№ РёС… РІ Р»РёС‡РЅС‹Р№ СЃР»РѕРІР°СЂСЊ РёР»Рё РЅР° РёР·СѓС‡РµРЅРёРµ."
+                    : "Select words and add them to your dictionary or queue for study."}
+                </Text>
+                <TextInput
+                  value={commonSearch}
+                  onChangeText={setCommonSearch}
+                  placeholder={t.searchDictionary}
+                  placeholderTextColor={placeholderTextColor}
+                  style={styles.input}
+                />
+
+                {filteredCommonCards.map((card) => (
+                  <View key={card.id} style={styles.cardItem}>
+                    <Text style={styles.cardTerm}>{card.term}</Text>
+                    {card.translation ? <Text style={styles.cardTranslation}>{card.translation}</Text> : null}
+                    {card.example1 ? <Text style={styles.cardExample}>1. {card.example1}</Text> : null}
+                    {card.example2 ? <Text style={styles.cardExample}>2. {card.example2}</Text> : null}
+
+                    <View style={styles.cardActionsRow}>
+                      <Pressable style={styles.editButton} onPress={() => addCommonCard(card, false)}>
+                        <Text style={styles.editText}>{language === "ru" ? "Р’ Р»РёС‡РЅС‹Р№ СЃР»РѕРІР°СЂСЊ" : "To my dictionary"}</Text>
+                      </Pressable>
+                      <Pressable style={styles.studyButton} onPress={() => addCommonCard(card, true)}>
+                        <Text style={styles.studyButtonText}>{language === "ru" ? "РќР° РёР·СѓС‡РµРЅРёРµ" : "Queue for study"}</Text>
+                      </Pressable>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+          </>
+        )}
+
+        {tab === "settings" && (
+          <>
+            <Text style={styles.title}>{t.settings}</Text>
+            <Text style={styles.subtitle}>{t.settingsSubtitle}</Text>
+
+            <View style={styles.panel}>
+              <Text style={styles.panelTitle}>{t.languageTitle}</Text>
+              <Text style={styles.panelText}>{t.languageDescription}</Text>
+
+              <View style={styles.languageRow}>
+                <Pressable
+                  style={[styles.languageButton, language === "ru" && styles.languageButtonActive]}
+                  onPress={() => setLanguage("ru")}
+                >
+                  <Text style={[styles.languageButtonText, language === "ru" && styles.languageButtonTextActive]}>{t.languageRussian}</Text>
+                </Pressable>
+
+                <Pressable
+                  style={[styles.languageButton, language === "en" && styles.languageButtonActive]}
+                  onPress={() => setLanguage("en")}
+                >
+                  <Text style={[styles.languageButtonText, language === "en" && styles.languageButtonTextActive]}>{t.languageEnglish}</Text>
+                </Pressable>
+              </View>
+            </View>
+
+            <View style={styles.panel}>
+              <Text style={styles.panelTitle}>{t.themeTitle}</Text>
+              <Text style={styles.panelText}>{t.themeDescription}</Text>
+
+              <View style={styles.languageRow}>
+                <Pressable
+                  style={[styles.languageButton, theme === "light" && styles.languageButtonActive]}
+                  onPress={() => setTheme("light")}
+                >
+                  <Text style={[styles.languageButtonText, theme === "light" && styles.languageButtonTextActive]}>{t.themeLight}</Text>
+                </Pressable>
+
+                <Pressable
+                  style={[styles.languageButton, theme === "dark" && styles.languageButtonActive]}
+                  onPress={() => setTheme("dark")}
+                >
+                  <Text style={[styles.languageButtonText, theme === "dark" && styles.languageButtonTextActive]}>{t.themeDark}</Text>
+                </Pressable>
+              </View>
+            </View>
+          </>
+        )}
+      </ScrollView>
+
+      <Modal
+        visible={showResultModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowResultModal(false)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>{t.resultsTitle}</Text>
+            {trainingMode === "sprint" ? (
+              <>
+                <Text style={styles.modalText}>{t.sprintScore}: {sprintCorrect}/{sprintTotal}</Text>
+                <Text style={styles.modalText}>{t.sprintBest}: {sprintBest}</Text>
+              </>
+            ) : (
+              <>
+                <Text style={styles.modalText}>{t.resultsTotal}: {sessionTotal}</Text>
+                <Text style={styles.modalText}>{t.know}: {sessionKnown}</Text>
+                <Text style={styles.modalText}>{t.repeat}: {sessionRepeat}</Text>
+                <Text style={styles.modalText}>{t.resultsAccuracy}: {sessionAccuracy}%</Text>
+              </>
+            )}
+            <View style={styles.modalActions}>
+              <Pressable style={styles.primaryButton} onPress={() => setShowResultModal(false)}>
+                <Text style={styles.primaryButtonText}>{t.close}</Text>
+              </Pressable>
+              <Pressable style={styles.primaryButton} onPress={startTraining}>
+                <Text style={styles.primaryButtonText}>{t.trainAgain}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <Modal
+        visible={Boolean(pendingTrainingMode)}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setPendingTrainingMode(null)}
+      >
+        <View style={styles.modalOverlay}>
+          <View style={styles.modalCard}>
+            <Text style={styles.modalTitle}>{language === "ru" ? "РЎРјРµРЅРёС‚СЊ СЂРµР¶РёРј?" : "Switch mode?"}</Text>
+            <Text style={styles.modalText}>
+              {language === "ru"
+                ? "РўРµРєСѓС‰Р°СЏ С‚СЂРµРЅРёСЂРѕРІРєР° Р±СѓРґРµС‚ СЃР±СЂРѕС€РµРЅР°. РџСЂРѕРґРѕР»Р¶РёС‚СЊ?"
+                : "Current training progress will be reset. Continue?"}
+            </Text>
+            <View style={styles.modalActionsCompact}>
+              <Pressable style={[styles.secondaryButton, styles.modalButtonCompact]} onPress={() => setPendingTrainingMode(null)}>
+                <Text style={styles.secondaryButtonText}>{t.cancel}</Text>
+              </Pressable>
+              <Pressable style={[styles.primaryButton, styles.modalButtonCompact]} onPress={confirmTrainingModeSwitch}>
+                <Text style={styles.primaryButtonText}>{language === "ru" ? "РЎРјРµРЅРёС‚СЊ" : "Switch"}</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      <View style={styles.bottomNav}>
+        <NavButton label={t.home} active={tab === "home"} onPress={() => setTab("home")} styles={styles} />
+        <NavButton label={t.training} active={tab === "training"} onPress={() => setTab("training")} styles={styles} />
+        <NavButton label={t.dictionary} active={tab === "dictionary"} onPress={() => setTab("dictionary")} styles={styles} />
+        <NavButton label={t.settings} active={tab === "settings"} onPress={() => setTab("settings")} styles={styles} />
+      </View>
+    </SafeAreaView>
+  );
+}
+
+function createStyles(theme) {
+  const isLight = theme === "light";
+
+  return StyleSheet.create({
+    safeArea: { flex: 1, backgroundColor: isLight ? "#F2F2F7" : "#000000", position: "relative" },
+    bgGlowTop: {
+      position: "absolute",
+      top: -120,
+      right: -90,
+      width: 300,
+      height: 300,
+      borderRadius: 150,
+      backgroundColor: isLight ? "rgba(88,86,214,0.1)" : "rgba(10,132,255,0.14)",
+    },
+    bgGlowMiddle: {
+      position: "absolute",
+      top: 260,
+      left: -110,
+      width: 250,
+      height: 250,
+      borderRadius: 125,
+      backgroundColor: isLight ? "rgba(10,132,255,0.08)" : "rgba(94,92,230,0.12)",
+    },
+    bgGlowBottom: {
+      position: "absolute",
+      bottom: -140,
+      right: -90,
+      width: 280,
+      height: 280,
+      borderRadius: 140,
+      backgroundColor: isLight ? "rgba(120,120,128,0.09)" : "rgba(142,142,147,0.1)",
+    },
+    container: { padding: 16, paddingBottom: 130 },
+    title: { color: isLight ? "#111111" : "#FFFFFF", fontSize: 36, fontWeight: "900", marginBottom: 8 },
+    subtitle: { color: isLight ? "#3A3A3C" : "#AEAEB2", lineHeight: 24, marginBottom: 14, fontSize: 16, fontWeight: "500" },
+    heroCard: {
+      backgroundColor: isLight ? "#FFFFFF" : "#1C1C1E",
+      borderRadius: 22,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(60,60,67,0.12)" : "rgba(255,255,255,0.1)",
+      padding: 16,
+      marginBottom: 14,
+      shadowColor: "#000000",
+      shadowOpacity: isLight ? 0.08 : 0.28,
+      shadowRadius: 14,
+      shadowOffset: { width: 0, height: 6 },
+    },
+    heroTitle: { color: isLight ? "#111111" : "#FFFFFF", fontSize: 24, fontWeight: "900" },
+    heroSubtitle: { color: isLight ? "#3A3A3C" : "#C7C7CC", marginTop: 4, marginBottom: 12, fontWeight: "600" },
+    heroStatsRow: { flexDirection: "row", justifyContent: "space-between" },
+    heroBadge: {
+      width: "48%",
+      backgroundColor: isLight ? "#F9F9FB" : "#2C2C2E",
+      borderRadius: 14,
+      padding: 12,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(60,60,67,0.12)" : "rgba(255,255,255,0.08)",
+    },
+    heroBadgeLabel: { color: isLight ? "#636366" : "#98989D", fontSize: 12, marginBottom: 4, fontWeight: "700" },
+    heroBadgeValue: { color: isLight ? "#111111" : "#FFFFFF", fontSize: 22, fontWeight: "900" },
+    xpTrack: {
+      marginTop: 12,
+      height: 10,
+      borderRadius: 999,
+      backgroundColor: isLight ? "rgba(120,120,128,0.22)" : "rgba(84,84,88,0.6)",
+      overflow: "hidden",
+    },
+    xpFill: { height: 10, borderRadius: 999, backgroundColor: isLight ? "#0A84FF" : "#0A84FF" },
+    heroHint: { marginTop: 8, color: isLight ? "#636366" : "#AEAEB2", fontWeight: "700", fontSize: 12 },
+    statsGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", marginBottom: 12 },
+    statCard: {
+      width: "48%",
+      backgroundColor: isLight ? "#FFFFFF" : "#1C1C1E",
+      borderRadius: 18,
+      padding: 14,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(60,60,67,0.12)" : "rgba(255,255,255,0.1)",
+      marginBottom: 10,
+      shadowColor: "#000000",
+      shadowOpacity: isLight ? 0.07 : 0.2,
+      shadowRadius: 9,
+      shadowOffset: { width: 0, height: 4 },
+    },
+    statValue: { color: isLight ? "#111111" : "#FFFFFF", fontSize: 24, fontWeight: "900" },
+    statLabel: { color: isLight ? "#636366" : "#AEAEB2", marginTop: 4, fontWeight: "600" },
+    panel: {
+      backgroundColor: isLight ? "#FFFFFF" : "#1C1C1E",
+      borderRadius: 22,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(60,60,67,0.1)" : "rgba(255,255,255,0.1)",
+      padding: 16,
+      marginBottom: 14,
+      shadowColor: "#000000",
+      shadowOpacity: isLight ? 0.06 : 0.2,
+      shadowRadius: 10,
+      shadowOffset: { width: 0, height: 5 },
+    },
+    panelTitle: { color: isLight ? "#111111" : "#FFFFFF", fontSize: 20, fontWeight: "900", marginBottom: 10 },
+    panelText: { color: isLight ? "#3A3A3C" : "#C7C7CC", marginBottom: 7, fontSize: 14 },
+    primaryButton: {
+      backgroundColor: "#0A84FF",
+      borderRadius: 14,
+      paddingVertical: 14,
+      alignItems: "center",
+      marginTop: 10,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(10,132,255,0.5)" : "rgba(10,132,255,0.45)",
+      shadowColor: "#0A84FF",
+      shadowOpacity: isLight ? 0.22 : 0.3,
+      shadowRadius: 8,
+      shadowOffset: { width: 0, height: 4 },
+    },
+    secondaryButton: {
+      backgroundColor: isLight ? "#F2F2F7" : "#2C2C2E",
+      borderRadius: 14,
+      paddingVertical: 14,
+      alignItems: "center",
+      marginTop: 10,
+      marginBottom: 10,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(60,60,67,0.16)" : "rgba(255,255,255,0.12)",
+    },
+    primaryButtonText: { color: "#FFFFFF", fontWeight: "900", fontSize: 17, textAlign: "center" },
+    secondaryButtonText: { color: isLight ? "#1F2937" : "#F2F2F7", fontWeight: "800", fontSize: 15, textAlign: "center" },
+    checkButton: {
+      borderRadius: 14,
+      paddingVertical: 14,
+      alignItems: "center",
+      marginTop: 10,
+      marginBottom: 10,
+    },
+    checkButtonActive: {
+      backgroundColor: "#0A84FF",
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(10,132,255,0.5)" : "rgba(10,132,255,0.42)",
+      shadowColor: "#0A84FF",
+      shadowOpacity: isLight ? 0.18 : 0.25,
+      shadowRadius: 8,
+      shadowOffset: { width: 0, height: 4 },
+    },
+    checkButtonDisabled: {
+      backgroundColor: isLight ? "#E5E5EA" : "#3A3A3C",
+      opacity: 0.55,
+    },
+    checkButtonText: {
+      color: "#FFFFFF",
+      fontWeight: "800",
+      fontSize: 15,
+      textAlign: "center",
+    },
+    checkButtonTextDisabled: {
+      color: isLight ? "#636366" : "#8E8E93",
+    },
+    tag: {
+      alignSelf: "flex-start",
+      backgroundColor: isLight ? "rgba(10,132,255,0.12)" : "rgba(10,132,255,0.22)",
+      borderRadius: 999,
+      paddingHorizontal: 12,
+      paddingVertical: 7,
+      color: isLight ? "#0057D9" : "#D6EAFF",
+      fontSize: 12,
+      fontWeight: "800",
+      marginBottom: 12,
+    },
+    term: { color: isLight ? "#111111" : "#FFFFFF", fontSize: 30, fontWeight: "900", marginBottom: 6 },
+    translation: { color: isLight ? "#1F2937" : "#D1D1D6", fontSize: 17, fontWeight: "800", marginBottom: 8 },
+    example: { color: isLight ? "#3A3A3C" : "#AEAEB2", lineHeight: 22, marginBottom: 5, fontSize: 14 },
+    answerRow: { flexDirection: "row", justifyContent: "space-between", marginTop: 8 },
+    repeatButton: {
+      width: "48%",
+      backgroundColor: isLight ? "#636366" : "#48484A",
+      borderRadius: 14,
+      paddingVertical: 10,
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(99,99,102,0.5)" : "rgba(142,142,147,0.42)",
+    },
+    knowButton: {
+      width: "48%",
+      backgroundColor: "#0A84FF",
+      borderRadius: 14,
+      paddingVertical: 10,
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(10,132,255,0.48)" : "rgba(10,132,255,0.42)",
+    },
+    progressText: { color: isLight ? "#636366" : "#AEAEB2", marginTop: 10, fontSize: 12, fontWeight: "600" },
+    kindRow: { flexDirection: "row", marginBottom: 10 },
+    dictionarySwitchRow: {
+      flexDirection: "row",
+      marginBottom: 12,
+      gap: 8,
+    },
+    dictionarySwitchButton: {
+      flex: 1,
+      backgroundColor: isLight ? "#F2F2F7" : "#2C2C2E",
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(60,60,67,0.16)" : "rgba(255,255,255,0.12)",
+      paddingVertical: 12,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    dictionarySwitchButtonActive: {
+      backgroundColor: "#0A84FF",
+      borderColor: "#0A84FF",
+    },
+    dictionarySwitchText: {
+      color: isLight ? "#3A3A3C" : "#D1D1D6",
+      fontWeight: "800",
+      fontSize: 14,
+      textAlign: "center",
+    },
+    dictionarySwitchTextActive: {
+      color: "#FFFFFF",
+    },
+    kindChip: {
+      backgroundColor: isLight ? "#F2F2F7" : "#2C2C2E",
+      paddingHorizontal: 16,
+      paddingVertical: 10,
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(60,60,67,0.16)" : "rgba(255,255,255,0.12)",
+      marginRight: 8,
+    },
+    kindChipActive: { backgroundColor: "#0A84FF", borderColor: "#0A84FF" },
+    kindText: { color: isLight ? "#3A3A3C" : "#D1D1D6", fontWeight: "800", fontSize: 15, textAlign: "center" },
+    kindTextActive: { color: "#FFFFFF" },
+    input: {
+      backgroundColor: isLight ? "#FFFFFF" : "#2C2C2E",
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(60,60,67,0.2)" : "rgba(255,255,255,0.14)",
+      color: isLight ? "#111111" : "#FFFFFF",
+      paddingHorizontal: 14,
+      paddingVertical: 10,
+      marginBottom: 8,
+      fontSize: 14,
+    },
+    cardItem: {
+      backgroundColor: isLight ? "#FFFFFF" : "#1C1C1E",
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(60,60,67,0.14)" : "rgba(255,255,255,0.1)",
+      padding: 10,
+      marginTop: 8,
+    },
+    cardTerm: { color: isLight ? "#111111" : "#FFFFFF", fontSize: 22, fontWeight: "900", marginBottom: 4 },
+    cardTranslation: { color: isLight ? "#3A3A3C" : "#D1D1D6", fontWeight: "800", marginBottom: 3, fontSize: 18 },
+    cardExample: { color: isLight ? "#3A3A3C" : "#AEAEB2", fontSize: 12, marginBottom: 1, lineHeight: 16 },
+    cardMeta: { color: isLight ? "#636366" : "#8E8E93", fontSize: 11, marginTop: 5, fontWeight: "700" },
+    cardActionsRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+      marginTop: 8,
+    },
+    editButton: {
+      alignSelf: "flex-start",
+      backgroundColor: "#0A84FF",
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(10,132,255,0.45)" : "rgba(10,132,255,0.4)",
+    },
+    editText: { color: "#FFFFFF", fontWeight: "800", fontSize: 13, textAlign: "center" },
+    deleteButton: {
+      alignSelf: "flex-start",
+      backgroundColor: isLight ? "#F2F2F7" : "#2C2C2E",
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(60,60,67,0.18)" : "rgba(255,255,255,0.12)",
+    },
+    deleteText: { color: isLight ? "#3A3A3C" : "#D1D1D6", fontWeight: "800", fontSize: 13, textAlign: "center" },
+    studyButton: {
+      alignSelf: "flex-start",
+      backgroundColor: "#0A84FF",
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(10,132,255,0.45)" : "rgba(10,132,255,0.4)",
+    },
+    studyButtonText: { color: "#FFFFFF", fontWeight: "800", fontSize: 13, textAlign: "center" },
+    languageRow: {
+      flexDirection: "row",
+      justifyContent: "space-between",
+      marginTop: 10,
+    },
+    languageButton: {
+      width: "48%",
+      backgroundColor: isLight ? "#F2F2F7" : "#2C2C2E",
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(60,60,67,0.16)" : "rgba(255,255,255,0.12)",
+      paddingVertical: 13,
+      alignItems: "center",
+    },
+    languageButtonActive: {
+      backgroundColor: "#0A84FF",
+      borderColor: "#0A84FF",
+    },
+    languageButtonText: {
+      color: isLight ? "#3A3A3C" : "#D1D1D6",
+      fontWeight: "700",
+      fontSize: 14,
+      textAlign: "center",
+    },
+    languageButtonTextActive: {
+      color: "#FFFFFF",
+    },
+    modeGrid: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      justifyContent: "space-between",
+      rowGap: 10,
+      columnGap: 8,
+      marginTop: 8,
+    },
+    modeHintText: {
+      marginTop: 10,
+      color: isLight ? "#636366" : "#AEAEB2",
+      fontSize: 12,
+      lineHeight: 16,
+      fontWeight: "600",
+    },
+    modeCard: {
+      width: "48.5%",
+      minHeight: 52,
+      backgroundColor: isLight ? "#F2F2F7" : "#2C2C2E",
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(60,60,67,0.16)" : "rgba(255,255,255,0.12)",
+      paddingHorizontal: 10,
+      paddingVertical: 10,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    modeCardActive: {
+      backgroundColor: "#0A84FF",
+      borderColor: "#0A84FF",
+      shadowColor: "#0A84FF",
+      shadowOpacity: isLight ? 0.2 : 0.28,
+      shadowRadius: 9,
+      shadowOffset: { width: 0, height: 4 },
+    },
+    modeText: {
+      color: isLight ? "#3A3A3C" : "#D1D1D6",
+      fontWeight: "700",
+      fontSize: 14,
+      textAlign: "center",
+    },
+    modeTextActive: {
+      color: "#FFFFFF",
+    },
+    sprintMetaText: {
+      color: isLight ? "#636366" : "#AEAEB2",
+      fontSize: 12,
+      fontWeight: "700",
+      marginBottom: 8,
+    },
+    builderSelectedWrap: {
+      minHeight: 42,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(60,60,67,0.2)" : "rgba(255,255,255,0.12)",
+      backgroundColor: isLight ? "#FAFAFC" : "#2C2C2E",
+      padding: 8,
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 6,
+      alignItems: "center",
+      marginBottom: 8,
+    },
+    builderSelectedChip: {
+      backgroundColor: "#0A84FF",
+      borderRadius: 999,
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+    },
+    builderSelectedText: {
+      color: "#FFFFFF",
+      fontWeight: "700",
+      fontSize: 14,
+      textAlign: "center",
+    },
+    builderOptionsWrap: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 6,
+      marginBottom: 8,
+    },
+    builderClearButton: {
+      width: "48%",
+      backgroundColor: isLight ? "#F2F2F7" : "#3A3A3C",
+      borderRadius: 14,
+      paddingVertical: 11,
+      paddingHorizontal: 12,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(60,60,67,0.24)" : "rgba(255,255,255,0.14)",
+      shadowColor: "#000000",
+      shadowOpacity: isLight ? 0.08 : 0.16,
+      shadowRadius: 7,
+      shadowOffset: { width: 0, height: 3 },
+    },
+    builderCheckButton: {
+      width: "48%",
+      backgroundColor: isLight ? "#0A84FF" : "#0A84FF",
+      borderRadius: 14,
+      paddingVertical: 11,
+      paddingHorizontal: 12,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(10,132,255,0.55)" : "rgba(10,132,255,0.45)",
+      shadowColor: "#0A84FF",
+      shadowOpacity: isLight ? 0.24 : 0.3,
+      shadowRadius: 9,
+      shadowOffset: { width: 0, height: 4 },
+    },
+    builderActionText: {
+      color: isLight ? "#1F2937" : "#FFFFFF",
+      fontWeight: "800",
+      fontSize: 15,
+      textAlign: "center",
+    },
+    builderActionTextOnAccent: {
+      color: "#FFFFFF",
+    },
+    builderOptionChip: {
+      backgroundColor: isLight ? "#F2F2F7" : "#2C2C2E",
+      borderRadius: 999,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(60,60,67,0.16)" : "rgba(255,255,255,0.12)",
+      minHeight: 42,
+      paddingHorizontal: 14,
+      paddingVertical: 9,
+      justifyContent: "center",
+    },
+    builderOptionText: {
+      color: isLight ? "#3A3A3C" : "#D1D1D6",
+      fontWeight: "700",
+      fontSize: 16,
+      textAlign: "center",
+    },
+    optionsWrap: {
+      marginTop: 6,
+    },
+    optionAnimatedWrap: {
+      marginTop: 10,
+    },
+    optionButton: {
+      backgroundColor: isLight ? "#F9F9FB" : "#2C2C2E",
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(60,60,67,0.18)" : "rgba(255,255,255,0.12)",
+      minHeight: 50,
+      paddingVertical: 10,
+      paddingHorizontal: 12,
+      justifyContent: "center",
+      alignItems: "center",
+      shadowColor: "#000000",
+      shadowOpacity: isLight ? 0.08 : 0.16,
+      shadowRadius: 5,
+      shadowOffset: { width: 0, height: 2 },
+    },
+    optionButtonSelected: {
+      borderColor: isLight ? "#0A84FF" : "#409CFF",
+      backgroundColor: isLight ? "rgba(10,132,255,0.16)" : "rgba(10,132,255,0.28)",
+      shadowColor: "#0A84FF",
+      shadowOpacity: 0.14,
+      shadowRadius: 5,
+      shadowOffset: { width: 0, height: 2 },
+    },
+    optionButtonCorrect: {
+      borderColor: isLight ? "#15803D" : "#10B981",
+      backgroundColor: isLight ? "#16A34A" : "#0E3A33",
+      shadowColor: "#16A34A",
+      shadowOpacity: 0.26,
+      shadowRadius: 10,
+      shadowOffset: { width: 0, height: 4 },
+    },
+    optionButtonWrong: {
+      borderColor: isLight ? "#B91C1C" : "#EF4444",
+      backgroundColor: isLight ? "#DC2626" : "#3A1E2A",
+      shadowColor: "#DC2626",
+      shadowOpacity: 0.24,
+      shadowRadius: 10,
+      shadowOffset: { width: 0, height: 4 },
+    },
+    optionText: {
+      color: isLight ? "#111111" : "#FFFFFF",
+      fontWeight: "800",
+      textAlign: "center",
+      width: "100%",
+      fontSize: 14,
+    },
+    optionTextOnStrong: {
+      color: "#FFFFFF",
+    },
+    feedbackText: {
+      marginTop: 12,
+      fontWeight: "800",
+      fontSize: 14,
+    },
+    feedbackOk: {
+      color: isLight ? "#047857" : "#34D399",
+    },
+    feedbackBad: {
+      color: isLight ? "#B91C1C" : "#FCA5A5",
+    },
+    finishButton: {
+      marginTop: 12,
+      backgroundColor: isLight ? "#0A84FF" : "#0A84FF",
+      borderRadius: 14,
+      paddingVertical: 13,
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(10,132,255,0.5)" : "rgba(10,132,255,0.45)",
+    },
+    finishButtonText: {
+      color: "#FFFFFF",
+      fontWeight: "900",
+      fontSize: 17,
+      textAlign: "center",
+    },
+    modalOverlay: {
+      flex: 1,
+      backgroundColor: "rgba(15,23,42,0.45)",
+      justifyContent: "center",
+      alignItems: "center",
+      paddingHorizontal: 22,
+    },
+    modalCard: {
+      width: "100%",
+      backgroundColor: isLight ? "#FFFFFF" : "#1C1C1E",
+      borderRadius: 18,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(60,60,67,0.16)" : "rgba(255,255,255,0.12)",
+      padding: 16,
+      shadowColor: "#000000",
+      shadowOpacity: isLight ? 0.12 : 0.25,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 6 },
+    },
+    modalTitle: {
+      color: isLight ? "#111111" : "#FFFFFF",
+      fontSize: 20,
+      fontWeight: "900",
+      marginBottom: 10,
+      textAlign: "center",
+    },
+    modalText: {
+      color: isLight ? "#3A3A3C" : "#D1D1D6",
+      fontSize: 14,
+      fontWeight: "700",
+      marginBottom: 6,
+      textAlign: "center",
+    },
+    modalActions: {
+      marginTop: 10,
+      gap: 8,
+    },
+    modalActionsCompact: {
+      marginTop: 6,
+      gap: 2,
+    },
+    modalButtonCompact: {
+      marginTop: 6,
+      marginBottom: 0,
+    },
+    bottomNav: {
+      position: "absolute",
+      left: 12,
+      right: 12,
+      bottom: 12,
+      flexDirection: "row",
+      backgroundColor: isLight ? "rgba(248,248,252,0.84)" : "rgba(28,28,32,0.82)",
+      borderTopWidth: 1,
+      borderTopColor: isLight ? "rgba(255,255,255,0.92)" : "rgba(255,255,255,0.2)",
+      borderRadius: 26,
+      paddingVertical: 8,
+      paddingHorizontal: 7,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(212,212,216,0.9)" : "rgba(63,63,70,0.95)",
+      shadowColor: isLight ? "#0F172A" : "#000000",
+      shadowOpacity: isLight ? 0.12 : 0.38,
+      shadowRadius: 24,
+      shadowOffset: { width: 0, height: 10 },
+    },
+    navButton: {
+      flex: 1,
+      alignItems: "center",
+      justifyContent: "center",
+      minHeight: 56,
+      paddingVertical: 14,
+      borderRadius: 18,
+      marginHorizontal: 4,
+      borderWidth: 1,
+      borderColor: isLight ? "rgba(255,255,255,0.42)" : "rgba(255,255,255,0.08)",
+      backgroundColor: isLight ? "rgba(255,255,255,0.28)" : "rgba(255,255,255,0.03)",
+      overflow: "hidden",
+    },
+    navButtonGlass: {
+      ...StyleSheet.absoluteFillObject,
+      backgroundColor: isLight ? "rgba(255,255,255,0.16)" : "rgba(255,255,255,0.03)",
+    },
+    navButtonGloss: {
+      position: "absolute",
+      top: 3,
+      left: 10,
+      right: 10,
+      height: 12,
+      borderRadius: 12,
+      backgroundColor: isLight ? "rgba(255,255,255,0.88)" : "rgba(255,255,255,0.16)",
+      opacity: 0.8,
+    },
+    navButtonGlossActive: {
+      backgroundColor: isLight ? "rgba(255,255,255,0.98)" : "rgba(255,255,255,0.22)",
+    },
+    navButtonActive: {
+      backgroundColor: isLight ? "rgba(255,255,255,0.94)" : "rgba(60,60,67,0.78)",
+      borderColor: isLight ? "rgba(212,212,216,0.96)" : "rgba(255,255,255,0.18)",
+      shadowColor: isLight ? "#0F172A" : "#000000",
+      shadowOpacity: isLight ? 0.14 : 0.3,
+      shadowRadius: 12,
+      shadowOffset: { width: 0, height: 5 },
+    },
+    navText: { color: isLight ? "#71717A" : "#A1A1AA", fontWeight: "700", fontSize: 13, textAlign: "center" },
+    navTextActive: { color: isLight ? "#111827" : "#FFFFFF", fontWeight: "800" },
+  });
+}

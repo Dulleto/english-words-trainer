@@ -1,0 +1,36 @@
+{
+  "expo": {
+    "name": "English Words Trainer",
+    "slug": "english-words-trainer",
+    "version": "1.0.0",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "fallbackToCacheTimeout": 0,
+      "url": "https://u.expo.dev/0db36dbc-db8f-459f-9ca8-a4948087a243"
+    },
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "icon": "./assets/icon.jpg",
+    "ios": {
+      "bundleIdentifier": "com.pengu.englishwordstrainer",
+      "buildNumber": "1",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.jpg",
+        "backgroundColor": "#ffffff"
+      }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "0db36dbc-db8f-459f-9ca8-a4948087a243"
+      }
+    }
+  }
+}

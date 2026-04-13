@@ -1,0 +1,35 @@
+{
+  "name": "english-words-trainer",
+  "version": "1.0.0",
+  "private": true,
+  "main": "node_modules/expo/AppEntry.js",
+  "scripts": {
+    "start": "expo start",
+    "android": "expo start --android",
+    "ios": "expo start --ios",
+    "web": "expo start --web",
+    "build:web": "expo export --platform web --output-dir dist-web",
+    "deploy:web": "vercel --prod",
+    "build:ios:classic": "eas build --platform ios --profile production-classic",
+    "build:ios:pal": "eas build --platform ios --profile production-pal",
+    "ota:staging": "eas update --channel staging",
+    "ota:production": "eas update --channel production",
+    "altsource:update": "node scripts/updateAltSource.js"
+  },
+  "dependencies": {
+    "@expo/metro-runtime": "~6.1.2",
+    "@react-native-async-storage/async-storage": "2.2.0",
+    "@supabase/supabase-js": "^2.103.0",
+    "expo": "~54.0.33",
+    "expo-updates": "~29.0.16",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "react-native": "0.81.5",
+    "react-native-web": "^0.21.0"
+  },
+  "devDependencies": {
+    "@types/react": "~19.1.10",
+    "eas-cli": "^18.6.0",
+    "typescript": "^5.5.4"
+  }
+}

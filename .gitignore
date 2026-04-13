@@ -1,0 +1,13 @@
+﻿node_modules/
+dist/
+dist-web/
+.expo/
+.snapshots/
+__vercel_deploy_tmp/
+.vercel/
+.tools/
+.env
+.env.local
+.env.development
+.env.production
+!.env.example

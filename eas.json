@@ -1,0 +1,25 @@
+{
+  "cli": {
+    "version": ">= 14.0.0"
+  },
+  "build": {
+    "production-classic": {
+      "channel": "production",
+      "ios": {
+        "distribution": "internal"
+      }
+    },
+    "production-pal": {
+      "channel": "production",
+      "ios": {
+        "distribution": "internal"
+      }
+    },
+    "staging": {
+      "channel": "staging",
+      "ios": {
+        "distribution": "internal"
+      }
+    }
+  }
+}

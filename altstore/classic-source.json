@@ -1,0 +1,41 @@
+{
+  "name": "Pengu Apps",
+  "subtitle": "Apps by Pengu",
+  "description": "Official AltStore Classic source for English Words Trainer.",
+  "iconURL": "https://example.com/source-icon.png",
+  "headerURL": "https://example.com/source-header.png",
+  "website": "https://example.com",
+  "tintColor": "#FF8A3D",
+  "featuredApps": [
+    "com.pengu.englishwordstrainer"
+  ],
+  "apps": [
+    {
+      "name": "English Words Trainer",
+      "bundleIdentifier": "com.pengu.englishwordstrainer",
+      "developerName": "Pengu",
+      "subtitle": "Personal English training",
+      "localizedDescription": "Train words, phrases, and daily streaks with multiple modes.",
+      "iconURL": "https://example.com/app-icon.png",
+      "tintColor": "#FF8A3D",
+      "category": "utilities",
+      "screenshots": [],
+      "versions": [
+        {
+          "version": "1.0.0",
+          "buildVersion": "1",
+          "date": "2026-04-13",
+          "localizedDescription": "Initial AltStore Classic release.",
+          "downloadURL": "https://example.com/releases/english-words-trainer-1.0.0.ipa",
+          "size": 0,
+          "minOSVersion": "15.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      }
+    }
+  ],
+  "news": []
+}
